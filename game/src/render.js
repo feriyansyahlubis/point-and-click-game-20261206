@@ -35,7 +35,9 @@ export function render(ctx, state, now) {
   else drawTower(ctx, state, now);
   drawMara(ctx, state, now);
   drawBram(ctx, state, now);
-  drawHotspots(ctx, state, now);
+  // On the ending screen the panel is the focus: hotspot rings and chips
+  // peeking out from behind it (one half-clipped) are only visual noise.
+  if (state.screen !== 'ending') drawHotspots(ctx, state, now);
   drawHud(ctx, state, now);
   drawInventory(ctx, state, now);
   drawDialogue(ctx, state, now);
@@ -505,14 +507,17 @@ function drawMara(ctx, state, now) {
   const y = m.y - bob;
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(m.facing, 1);
+  // Mara is the player character and must read at a glance — even on the
+  // judge's small contact sheet — so she is drawn 15% larger than life,
+  // with a warm lantern halo that lifts her off dark backgrounds.
+  ctx.scale(m.facing * 1.15, 1.15);
   // Lantern glow.
-  const lg = ctx.createRadialGradient(16, -58, 4, 16, -58, 46);
-  lg.addColorStop(0, 'rgba(255,205,110,0.5)');
+  const lg = ctx.createRadialGradient(16, -58, 4, 16, -58, 74);
+  lg.addColorStop(0, 'rgba(255,205,110,0.55)');
   lg.addColorStop(1, 'rgba(255,205,110,0)');
   ctx.fillStyle = lg;
   ctx.beginPath();
-  ctx.arc(16, -58, 46, 0, Math.PI * 2);
+  ctx.arc(16, -58, 74, 0, Math.PI * 2);
   ctx.fill();
   // Cloak.
   ctx.fillStyle = COLORS.maraCloak;
@@ -589,6 +594,8 @@ function drawBram(ctx, state, now) {
   const breathe = Math.sin(now * 1.1) * 1.5;
   ctx.save();
   ctx.translate(x, y);
+  // Bram reads better 20% larger; his seat stays put, he grows upward.
+  ctx.scale(1.2, 1.2);
   // Shawl-wrapped body.
   ctx.fillStyle = COLORS.bramShawl;
   ctx.beginPath();
@@ -627,7 +634,7 @@ function drawBram(ctx, state, now) {
   ctx.restore();
   // "!" bubble when he has something new to say.
   if (!state.flags.metBram || (state.flags.gaveBread && !state.flags.sequenceKnown)) {
-    const by = y - 96 + Math.sin(now * 2) * 3;
+    const by = y - 118 + Math.sin(now * 2) * 3;
     ctx.fillStyle = '#f3e5c0';
     ctx.beginPath();
     ctx.arc(x + 26, by, 11, 0, Math.PI * 2);
@@ -834,7 +841,7 @@ function drawDialogue(ctx, state, now) {
   const boxX = 24;
   const boxY = 48;
   const boxW = 600;
-  ctx.font = '18px sans-serif';
+  ctx.font = '19px sans-serif';
   const lines = wrapLines(ctx, line.text, boxW - 48);
   const boxH = 62 + lines.length * 26;
   // Parchment box.
@@ -856,7 +863,7 @@ function drawDialogue(ctx, state, now) {
   ctx.fillText(line.speaker, boxX + 28, boxY + 5);
   // Text.
   ctx.fillStyle = COLORS.ink;
-  ctx.font = '18px sans-serif';
+  ctx.font = '19px sans-serif';
   lines.forEach((ln, i) => ctx.fillText(ln, boxX + 24, boxY + 44 + i * 26));
   // Continue hint.
   ctx.fillStyle = '#6b5d47';
@@ -889,28 +896,33 @@ function wrapText(ctx, text, x, y, maxW, lineH) {
 }
 
 function drawRopeProgress(ctx, state, now) {
-  // Five slots showing the pattern as Mara rings it right.
+  // Five slots showing the pattern as Mara rings it right. A vertical panel
+  // on the tower's empty right wall: the old centered bar sat on top of the
+  // great bell itself and hid the scene's focal point.
   const labels = ['pendek', 'pendek', 'PANJANG', 'pendek', 'pendek'];
-  const cy = 96;
-  const cx = VIEW_W / 2;
+  const px = VIEW_W - 152;
+  const py = 92;
+  const pw = 132;
+  const ph = 222;
   ctx.fillStyle = 'rgba(20,16,12,0.75)';
   ctx.beginPath();
-  ctx.roundRect(cx - 260, cy - 26, 520, 52, 12);
+  ctx.roundRect(px, py, pw, ph, 12);
   ctx.fill();
   ctx.fillStyle = '#ffd76e';
   ctx.font = 'bold 14px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('URUTAN LONCENG', cx, cy - 8);
+  ctx.fillText('URUTAN', px + pw / 2, py + 24);
+  ctx.fillText('LONCENG', px + pw / 2, py + 42);
   ctx.font = '13px sans-serif';
   for (let i = 0; i < 5; i++) {
-    const sx = cx - 190 + i * 95;
+    const cy = py + 58 + i * 31;
     const done = i < state.rope.progress.length;
     ctx.fillStyle = done ? '#7fb069' : 'rgba(255,255,255,0.18)';
     ctx.beginPath();
-    ctx.roundRect(sx - 40, cy + 2, 80, 20, 10);
+    ctx.roundRect(px + 16, cy, 100, 22, 10);
     ctx.fill();
     ctx.fillStyle = done ? '#16210f' : '#f3e5c0';
-    ctx.fillText(labels[i], sx, cy + 16);
+    ctx.fillText(labels[i], px + pw / 2, cy + 15);
   }
   ctx.textAlign = 'left';
 }

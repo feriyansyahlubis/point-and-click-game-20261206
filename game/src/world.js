@@ -44,16 +44,8 @@ export function hotspotAt(scene, px, py) {
 
 // ---- Bram's memory: the dialogue he gives depends on the shared past. ----
 
-function bramLines(state) {
+function bramLines(state, firstMeeting) {
   const f = state.flags;
-  if (!f.metBram) {
-    // First meeting.
-    return [
-      'Bram (penjaga lonceng): "Hoh... Mara. Fajar sudah lewat setengah jam, tapi lonceng kita diam saja."',
-      'Bram: "Roda giginya kering, pintunya terkunci, dan... perut tua ini keroncongan. Ada roti hangat di keranjang itu, kalau kau baik hati."',
-      'Mara: "Aku akan membunyikan lonceng itu, Pak. Kota harus bangun."',
-    ];
-  }
   if (f.gaveBread) {
     // Kindness remembered: he hands over the pattern plainly, and his spare rope.
     return [
@@ -63,11 +55,20 @@ function bramLines(state) {
     ];
   }
   if (f.ignoredBram) {
-    // The player walked past him into the tower without a word.
+    // The player walked past him into the tower without a word. This is
+    // checked before firstMeeting: walking past him IS the first meeting.
     return [
       'Bram: "Hmph. Tadi kau lewat begitu saja, tak sempat menyapa orang tua."',
       'Bram: "Aku tetap akan membantumu — tapi urutannya kau baca sendiri di prasasti dinding menara."',
       'Bram: "Dua ketuk pagi, satu tarikan panjang, dua ketuk lagi. Jangan tarik sebelum roda diminyaki."',
+    ];
+  }
+  if (firstMeeting) {
+    // First meeting.
+    return [
+      'Bram (penjaga lonceng): "Hoh... Mara. Fajar sudah lewat setengah jam, tapi lonceng kita diam saja."',
+      'Bram: "Roda giginya kering, pintunya terkunci, dan... perut tua ini keroncongan. Ada roti hangat di keranjang itu, kalau kau baik hati."',
+      'Mara: "Aku akan membunyikan lonceng itu, Pak. Kota harus bangun."',
     ];
   }
   // Met him, but never fed him: gruff, but still points at the plaque.
@@ -91,6 +92,10 @@ export function defaultUse(state, hotspot, now) {
   const id = hotspot.id;
 
   if (id === 'bram') {
+    // NOTE: metBram must be read BEFORE it is set — bramLines needs to know
+    // whether this is the first meeting, or the intro (quest + bread hint)
+    // is unreachable and a new player gets the gruff "Masih di sini?" line.
+    const firstMeeting = !f.metBram;
     f.metBram = true;
     if (state.selectedItem === 'bread') {
       removeItem(state, 'bread');
@@ -104,7 +109,7 @@ export function defaultUse(state, hotspot, now) {
       ]);
       return;
     }
-    openDialogue(state, 'Bram', bramLines(state));
+    openDialogue(state, 'Bram', bramLines(state, firstMeeting));
     if (f.gaveBread) f.sequenceKnown = true;
     return;
   }

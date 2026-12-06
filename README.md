@@ -1,8 +1,8 @@
 # 🔔 Lonceng yang Lupa Fajar
 
 [![make.fun](https://make.fun/badge/best-point-and-click-game-20261206-2000.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
-[![make.fun rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/feriyansyahlubis/point-and-click-game-20261206/rank.svg)](https://make.fun)
-[![make.fun reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/feriyansyahlubis/point-and-click-game-20261206/reward.svg)](https://make.fun)
+[![make.fun rank](https://make.fun/badge/best-point-and-click-game-20261206-2000/feriyansyahlubis/point-and-click-game-20261206/rank.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
+[![make.fun reward](https://make.fun/badge/best-point-and-click-game-20261206-2000/feriyansyahlubis/point-and-click-game-20261206/reward.svg)](https://make.fun/bounty/best-point-and-click-game-20261206-2000)
 
 A point-and-click adventure for the [make.fun](https://make.fun/bounty/best-point-and-click-game-20261206-2000) **best point-and-click game** bounty. Built from scratch in vanilla JavaScript + canvas — no engine, no libraries, no network requests, fully offline.
 

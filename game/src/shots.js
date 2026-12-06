@@ -14,10 +14,12 @@ export function applyShot(state, n) {
 
   if (n === 1) {
     // Cover: the square, Mara mid-scene, Bram mid-sentence, key + oil in hand.
+    // Mara stands on the open cobblestones facing the tower door — not on
+    // the dark door itself, where her cloak vanished against the wood.
     state.scene = 'square';
-    state.mara.x = 560;
+    state.mara.x = 470;
     state.mara.y = 606;
-    state.mara.facing = -1;
+    state.mara.facing = 1;
     state.flags.metBram = true;
     state.flags.gaveBread = true;
     state.flags.sequenceKnown = true;

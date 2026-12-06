@@ -66,6 +66,13 @@ if (selftest) {
     const now = 1000;
     const byId = (scene, id) => hotspotsFor(scene).find((h) => h.id === id);
 
+    // 0. First meeting: Bram introduces the quest and hints at the bread.
+    const s0 = freshState();
+    s0.screen = 'play';
+    defaultUse(s0, byId('square', 'bram'), now);
+    check('first meeting introduces the quest', s0.dialogue.lines[0].includes('Fajar sudah lewat'));
+    check('first meeting hints at the bread', s0.dialogue.lines[1].includes('roti hangat'));
+
     // 1. Take the bread, feed Bram (kind path), open the chest.
     defaultUse(state, byId('square', 'basket'), now);
     check('bread in inventory', state.inventory.includes('bread'));
